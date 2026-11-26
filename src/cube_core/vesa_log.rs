@@ -163,19 +163,23 @@ pub fn console_reset() {
 }
 
 pub fn console_write_string(s: &str) {
+    crate::sync::CONSOLE_LOCK.lock();
     unsafe {
-        if let Some(ref mut console) = CONSOLE {
+        if let Some(console) = &mut CONSOLE {
             console.write_string(s);
         }
     }
+    crate::sync::CONSOLE_LOCK.unlock();
 }
 
 pub fn console_log(level: &str, msg: &str) {
+    crate::sync::CONSOLE_LOCK.lock();
     unsafe {
-        if let Some(ref mut console) = CONSOLE {
+        if let Some(console) = &mut CONSOLE {
             console.log(level, msg);
         }
     }
+    crate::sync::CONSOLE_LOCK.unlock();
 }
 
 pub extern "C" fn console_putc(byte: u8) {

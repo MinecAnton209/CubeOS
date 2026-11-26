@@ -1,6 +1,7 @@
 // src/cube_core/syscall.rs
 use core::arch::asm;
 use crate::fs::{self, DirItem, EMPTY_ITEM};
+use crate::sync::CONSOLE_LOCK;
 
 const IA32_EFER:  u32 = 0xC0000080;
 const IA32_STAR:  u32 = 0xC0000081;
@@ -359,11 +360,13 @@ extern "C" fn syscall_dispatch(num: u64, a1: u64, a2: u64, a3: u64) -> u64 {
                 // FIXME: validate a2/a3 with user_range_ok first; otherwise a
                 // bad pointer can make the kernel read and echo kernel memory.
                 let ptr = a2 as *const u8;
+                CONSOLE_LOCK.lock();
                 for i in 0..a3 as usize {
                     let byte = unsafe { *ptr.add(i) };
                     crate::serial::send_byte(byte);
                     crate::vesa_log::console_putc(byte);
                 }
+                CONSOLE_LOCK.unlock();
                 a3
             } else { 0 }
         }

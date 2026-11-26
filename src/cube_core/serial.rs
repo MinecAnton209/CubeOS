@@ -52,12 +52,14 @@ pub fn send_byte(byte: u8) {
 
 /// Отправка строки
 pub fn send_string(s: &str) {
+    crate::sync::CONSOLE_LOCK.lock();
     for byte in s.bytes() {
         if byte == b'\n' {
             send_byte(b'\r'); // CR перед LF для корректного отображения
         }
         send_byte(byte);
     }
+    crate::sync::CONSOLE_LOCK.unlock();
 }
 
 /// Структура для использования с `write!` макросом

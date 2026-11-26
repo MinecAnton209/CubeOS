@@ -2,6 +2,7 @@
 // NovumOS zig/kernel/memory.zig. Copyright 2025-2026 MinecAnton209.
 // Apache-2.0; see NOTICE for provenance.
 use core::sync::atomic::{AtomicBool, Ordering};
+pub static CONSOLE_LOCK: SpinLock = SpinLock::new();
 
 pub struct SpinLock {
     locked: AtomicBool,
